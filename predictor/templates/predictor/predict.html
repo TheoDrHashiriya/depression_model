@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <title>Prediction</title>
+      {% load static %}
+      <link href="{% static "bootstrap/dist/css/bootstrap.min.css" %}"
+            rel="stylesheet">
+      <script src="{% static "chart.js/dist/chart.umd.min.js" %}"></script>
+   </head>
+   <body class="bg-light">
+      <div class="container py-5">
+         <!-- Header -->
+         <div class="mb-4">
+            <h3 class="fw-bold">
+               Depression Prediction
+            </h3>
+            <p class="text-muted">
+               Fill all features. Missing values will be replaced with dataset median.
+            </p>
+         </div>
+         <!-- Result Card -->
+         <div class="card shadow-sm mb-4">
+            <div class="card-body">
+               <h4 class="mb-3">
+                  Prediction:
+                  {% if prediction == 0 %}
+                     <span class="badge bg-success">No Depression</span>
+                  {% else %}
+                     <span class="badge bg-danger">Has Depression</span>
+                  {% endif %}
+               </h4>
+               <p class="text-muted mb-3">
+                  {{ prob_0_show }}% no depression, {{ prob_1_show }}% has depression
+               </p>
+               <div class="row align-items-center">
+                  <div class="col-md-6">
+                     <canvas id="probChart"></canvas>
+                  </div>
+               </div>
+            </div>
+         </div>
+         <!-- Form Card -->
+         <div class="card shadow-sm mb-4">
+            <div class="card-body">
+               <form method="post" class="row g-3">
+                  {% csrf_token %}
+                  <div class="col-12">
+                     {{ form.as_p }}
+                  </div>
+                  <div class="col-12">
+                     <button type="submit" class="btn btn-primary">
+                        Predict
+                     </button>
+                  </div>
+               </form>
+            </div>
+         </div>
+      </div>
+      <script>
+      const prob0 = {{ prob_0 }};
+      const prob1 = {{ prob_1 }};
+
+      const ctx = document.getElementById('probChart').getContext('2d');
+
+      new Chart(ctx, {
+         type: 'doughnut',
+         data: {
+            labels: ['No Depression', 'Depression'],
+            datasets: [{
+               data: [prob0, prob1]
+            }]
+         },
+         options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+               legend: {
+                  position: 'bottom'
+               }
+            }
+         }
+      });
+      </script>
+   </body>
+</html>
